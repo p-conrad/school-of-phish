@@ -13,9 +13,9 @@ import time
 with open("listfiles/1000-most-common-passwords.txt", "r") as listfile:
     common_passwords = listfile.read().split("\n")
 with open("listfiles/german-nouns.txt", "r") as listfile:
-    german_nouns = listfile.read().split("\n")
+    nouns_list = listfile.read().split("\n")
 with open("listfiles/german-names.txt", "r") as listfile:
-    german_names = listfile.read().split("\n")
+    names_list = listfile.read().split("\n")
 with open("listfiles/blns.json", "r") as listfile:
     blns = json.load(listfile)
 with open("listfiles/common-numbers.txt", "r") as listfile:
@@ -91,9 +91,9 @@ def get_random_password():
     elif passtype == PasswordType.COMMON:
         return random.choice(common_passwords), passtype
     elif passtype == PasswordType.NOUN:
-        wordlist = german_nouns
+        wordlist = nouns_list
     elif passtype == PasswordType.NAME:
-        wordlist = german_names
+        wordlist = names_list
 
     # if we choose from one of the word lists, we add some further variation to make it look more natural
     num_words = 2 if yes_or_no(0.2) else 1
