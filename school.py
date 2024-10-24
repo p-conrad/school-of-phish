@@ -34,11 +34,13 @@ user_agents = [
     "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Mobile/15E148 Safari/604.1",
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:127.0) Gecko/20100101 Firefox/127.0",
     "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Mobile Safari/537.36",
-    "Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.6613.146 Mobile Safari/537.36"
+    "Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.6613.146 Mobile Safari/537.36",
 ]
 
 
-PasswordType = Enum("PasswordType", ["RANDOM", "NAUGHTY_STRING", "COMMON", "NOUN", "NAME"])
+PasswordType = Enum(
+    "PasswordType", ["RANDOM", "NAUGHTY_STRING", "COMMON", "NOUN", "NAME"]
+)
 
 
 def get_naughty_string():
@@ -48,6 +50,7 @@ def get_naughty_string():
         random.shuffle(blns)
         for s in blns:
             yield s
+
 
 naughty_string_gen = get_naughty_string()
 
@@ -62,7 +65,7 @@ ec_lock = Lock()
 
 # a simple dice for random True/False values with a probability
 def yes_or_no(yes_prob=0.5):
-    if (random.random() <= yes_prob):
+    if random.random() <= yes_prob:
         return True
     return False
 
@@ -71,9 +74,9 @@ def get_random_username():
     # creates a random username - you will likely need to adjust this to fit your scheme
     letters = string.ascii_lowercase
     digits = string.digits
-    username = ''.join(random.choice(letters) for i in range(2))
-    username += ''.join(random.choice(digits) for i in range(2))
-    username += ''.join(random.choice(letters) for i in range(3))
+    username = "".join(random.choice(letters) for i in range(2))
+    username += "".join(random.choice(digits) for i in range(2))
+    username += "".join(random.choice(letters) for i in range(3))
     return username
 
 
@@ -84,7 +87,7 @@ def get_random_password():
     if passtype == PasswordType.RANDOM:
         passlen = random.randint(8, 20)
         passchars = string.ascii_letters + string.digits + string.punctuation
-        password = ''.join(random.choice(passchars) for i in range(passlen))
+        password = "".join(random.choice(passchars) for i in range(passlen))
         return password, passtype
     elif passtype == PasswordType.NAUGHTY_STRING:
         return next(naughty_string_gen), passtype
@@ -115,7 +118,7 @@ def get_random_password():
         if capitalize:
             word = word.capitalize()
         password += word
-        if (i+1) < num_words and yes_or_no():
+        if (i + 1) < num_words and yes_or_no():
             # insert a character between the words
             password += random.choice("-_.")
     if add_char_after_word:
@@ -134,7 +137,7 @@ def get_random_password():
 class PostThread(Thread):
     def __init__(self, args):
         Thread.__init__(self)
-        self.args = args 
+        self.args = args
 
     def run(self):
         global success_count, error_count
@@ -156,12 +159,7 @@ class PostThread(Thread):
             "Sec-Fetch-User": "?1",
             "Upgrade-Insecure-Requests": "1",
         }
-        payload = {
-            "doauth": "login",
-            "username": "",
-            "password": "",
-            "login": "1"
-        }
+        payload = {"doauth": "login", "username": "", "password": "", "login": "1"}
         user_key = "username"
         password_key = "password"
 
@@ -179,22 +177,33 @@ class PostThread(Thread):
 
             # pick a random, normal-distributed sleeping time,
             # guarding against occasional negative results
-            sleep_time = max(random.normalvariate(self.args.interval, self.args.interval / 3), 0)
+            sleep_time = max(
+                random.normalvariate(self.args.interval, self.args.interval / 3), 0
+            )
 
             try:
                 # Phishing sites commonly try and redirect to the real site after getting the credentials to avoid suspicion.
                 # There is no need to follow these, so we instruct requests to ignore them.
-                response = requests.post(url, data=payload, headers=headers, allow_redirects=False)
+                response = requests.post(
+                    url, data=payload, headers=headers, allow_redirects=False
+                )
                 response.raise_for_status()
                 status_code = response.status_code
                 resp_time = response.headers["Date"].split(" ")[4]
-                if passtype == PasswordType.NAUGHTY_STRING and not self.args.print_naughty_strings:
+                if (
+                    passtype == PasswordType.NAUGHTY_STRING
+                    and not self.args.print_naughty_strings
+                ):
                     password = "(not shown)"
-                print(f"{resp_time} -- Request sent ({username}, {password}). Status Code: {status_code}. Waiting {sleep_time:.2f}s...")
+                print(
+                    f"{resp_time} -- Request sent ({username}, {password}). Status Code: {status_code}. Waiting {sleep_time:.2f}s..."
+                )
                 with sc_lock:
                     success_count += 1
             except Exception as e:
-                print(f"Caught error during POST: {str(e)}, trying again after {sleep_time:.2f}s...")
+                print(
+                    f"Caught error during POST: {str(e)}, trying again after {sleep_time:.2f}s..."
+                )
                 with ec_lock:
                     error_count += 1
 
@@ -204,24 +213,57 @@ class PostThread(Thread):
             # wait for some time
             time.sleep(sleep_time)
 
+
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-    parser.add_argument("-i", "--interval", metavar="NUM", type=int, help="average POST interval per thread, in seconds", default=30)
-    parser.add_argument("-t", "--threads", metavar="NUM", type=int, help="number of threads to spawn", default=1)
-    parser.add_argument("-b", "--use-blns", action=argparse.BooleanOptionalAction, help="include the Big List of Naughty Strings in the password choices", default=True)
-    parser.add_argument("-p", "--print-naughty-strings", action=argparse.BooleanOptionalAction, help="print naughty strings to the terminal", default=False)
+    parser = argparse.ArgumentParser(
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter
+    )
+    parser.add_argument(
+        "-i",
+        "--interval",
+        metavar="NUM",
+        type=int,
+        help="average POST interval per thread, in seconds",
+        default=30,
+    )
+    parser.add_argument(
+        "-t",
+        "--threads",
+        metavar="NUM",
+        type=int,
+        help="number of threads to spawn",
+        default=1,
+    )
+    parser.add_argument(
+        "-b",
+        "--use-blns",
+        action=argparse.BooleanOptionalAction,
+        help="include the Big List of Naughty Strings in the password choices",
+        default=True,
+    )
+    parser.add_argument(
+        "-p",
+        "--print-naughty-strings",
+        action=argparse.BooleanOptionalAction,
+        help="print naughty strings to the terminal",
+        default=False,
+    )
     args = parser.parse_args()
 
     print("Fetching latest user agents... ", end="")
     try:
-        response = requests.get("https://raw.githubusercontent.com/microlinkhq/top-user-agents/v2.1.24/src/index.json")
+        response = requests.get(
+            "https://raw.githubusercontent.com/microlinkhq/top-user-agents/v2.1.24/src/index.json"
+        )
         response.raise_for_status()
         user_agents = json.loads(response.text)
         print("success.")
     except Exception as e:
         print(f"FAILED: {str(e)}. Using fallback user agent list.")
 
-    print(f"Running with {args.threads} threads and average interval of {args.interval}s...")
+    print(
+        f"Running with {args.threads} threads and average interval of {args.interval}s..."
+    )
 
     threads = []
     for _ in range(args.threads):
@@ -238,4 +280,3 @@ if __name__ == "__main__":
             t.join()
         print(f"{success_count} credentials sent.")
         print(f"There were {error_count} errors.")
-
