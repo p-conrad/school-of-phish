@@ -65,7 +65,7 @@ understand and challenge phishing tactics.
 
 Upon starting, this script first attempts to fetch an up-to-date list
 of common user agents from [this
-site](https://microlink.io/user-agents)). If this fails, it will fall
+site](https://microlink.io/user-agents). If this fails, it will fall
 back to a built-in default list. In each iteration, it randomly
 selects a user agent from the list, generates random user credentials,
 and sends this data to a specified target system.
@@ -74,7 +74,7 @@ To create realistic-looking passwords, the script employs several
 strategies, loosely based on the analysis of past data breaches:
 
 * Choosing from the 1,000 most common passwords (sourced
-  [here](https://lucidar.me/en/security/list-of-1000-most-common-passwords/).
+  [here](https://lucidar.me/en/security/list-of-1000-most-common-passwords/)).
   This is a straightforward approach, though it's somewhat anglo-centric.
 * Selecting German nouns or common names. This involves a list of
   common surnames sourced from publicly available census data from
@@ -106,7 +106,7 @@ transformations are applied to increase variability and realism:
 
 _(As a side note, these findings are why NIST advises against imposing
 strict password composition rules in their [latest
-guidelines](https://pages.nist.gov/800-63-3/sp800-63b.html)._
+guidelines](https://pages.nist.gov/800-63-3/sp800-63b.html).)_
 
 After generating a username and password, the script submits them
 using Python's `requests` library. It tracks successful and failed
