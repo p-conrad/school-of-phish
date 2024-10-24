@@ -91,15 +91,12 @@ transformations are applied to increase variability and realism:
 * Randomizing the capitalization of the first letter of each word.
 * Appending a random number to the end of the password. This number is
   not _truly_ random; humans tend to use patterns, often influenced by
-  convenience or significance. Common examples include:
-  * One digit: "Just let me set my password already."
-  * Two digits: "I was this old at the time."
-  * Three digits: "Look how fast I can type this."
-  * Four digits: "My account was created in this year."
-  To achieve this, the script includes a curated list of commonly used
-  numbers while preserving a small chance of choosing a truly random
-  number. Part of this list is sourced from the "[four-digit PIN codes
-  sorted by
+  convenience or significance. Common examples are a single digit for
+  fulfilling the requirement, "keyboard walks", ages, dates, and
+  years. To achieve this, the script includes a curated list of
+  commonly used numbers while preserving a small chance of choosing a
+  truly random number. Part of this list is sourced from the
+  "[four-digit PIN codes sorted by
   frequency](https://github.com/danielmiessler/SecLists/blob/master/Passwords/Common-Credentials/four-digit-pin-codes-sorted-by-frequency-withcount.csv)"
   list.
 * Adding special characters, often at the end, to satisfy typical
